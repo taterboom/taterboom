@@ -77,6 +77,8 @@ export class StreetWindow {
     this.chunks.delete(key); this.chunks.set(key, c)
     return c
   }
+  /** Draw the shop signs again, once their font has come. */
+  repaint() { this.chunks.clear(); this.draw() }
   /** Draw the same piece of street by day ahead of time, so leaving does not stutter. */
   warm() { for (let i = Math.floor(this.cam * this.k / this.chunkPx); i * this.chunkPx < (this.cam + this.view) * this.k; i++) this.chunk(i, DAY) }
 

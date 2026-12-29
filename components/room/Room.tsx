@@ -70,7 +70,9 @@ export default function Room({ lang, t, children }: { lang: Lang; t: Words; chil
     const size = new ResizeObserver(() => w?.size()), sight = new IntersectionObserver(([e]) => { seen = e.isIntersecting; start() })
     const back = (e: PageTransitionEvent) => { if (e.persisted) { if (w) w.dawn = 0; setLeaving(false) } }
     ;(async () => {
-      const [{ StreetWindow }] = await Promise.all([import("@/lib/window"), document.fonts.load('30px "Yusei Magic"', "44 朝カフェ").catch(() => null)])
+      // the shop signs want their font, but a slow one must not keep the window empty: draw without it, and again when it comes
+      const font = document.fonts.load('30px "Yusei Magic"', "44 朝カフェ").then(() => true, () => true), late = new Promise<false>((r) => setTimeout(() => r(false), 1500))
+      const [{ StreetWindow }, ready] = await Promise.all([import("@/lib/window"), Promise.race([font, late])])
       if (gone) return
       w = out.current = new StreetWindow(cv, still.current, ({ cat, at }) => {
         if (cat.sitting !== sitting) { sitting = cat.sitting; setStop(sitting) }
@@ -81,6 +83,7 @@ export default function Room({ lang, t, children }: { lang: Lang; t: Words; chil
         el.toggleAttribute("data-out", !inside)
       })
       w.size(); size.observe(cv); sight.observe(cv); box.dataset.ready = "1"; start()
+      if (!ready) void font.then(() => { if (!gone) w?.repaint() })
       setTimeout(() => { if (!gone) w?.warm() }, 2500)
     })()
     document.addEventListener("visibilitychange", start); addEventListener("pageshow", back)
