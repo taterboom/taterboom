@@ -2,6 +2,8 @@
 
 ## Personal site design preferences
 
+- 2026-12-29: the owner asked for a much bolder homepage whose main job is sending people to 44san. The room replaced the plain list. The rules below still hold for everything around it: no filler copy, no navigation bar, no projects route, dark only, the cat stays. `/sing/…` pages exist because each song needs its own address.
+
 - Keep the page minimal: no greeting, biography, visible project-section title, section divider, decorative sign-off, or footer message. Do not add filler copy.
 
 - This is a single-page personal namecard, not a business portfolio or marketing site. Do not add a navigation bar, a separate projects route, large marketing slogans, numbered sections, or sales-oriented contact sections.

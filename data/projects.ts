@@ -1,79 +1,70 @@
 export type Project = {
   title: string
-  slug: string
+  href: string
   desc: string
   logo: string
-  color: string
-  cover?: string
   category: string
-  status?: "in-progress"
+  isNew?: boolean
 }
+const LOGO = "/assets/projects"
 
-const ASSETS_PATH = "/assets/projects"
-
-export const PROJECTS: Project[] = [
+/** Two that can be tried right in the room at the top of the page. */
+export const PLAYABLE: Project[] = [
   {
     title: "Sing Along Nihongo",
-    category: "AI · Language learning",
-    status: "in-progress",
-    slug: "https://www.bilibili.com/video/BV1Sm411d7gu/?share_source=copy_web&vd_source=5cdbbc0bb09641dbaa07c04b115ecaf8",
-    desc: "Learn Japanese through music, with AI-assisted lyrics and sing-along videos.",
-    logo: ASSETS_PATH + "/sing-along-nihongo-logo.png",
-    cover: ASSETS_PATH + "/sing-along-nihongo-cover.png",
-    color: "#B850CC",
+    category: "Japanese through songs",
+    href: "/sing",
+    desc: "Learn a Japanese song one word at a time. Each word lights up as the cat sings it; press one to hear it alone and see what it means.",
+    logo: LOGO + "/sing-along-nihongo-logo.png",
+    isNew: true,
   },
   {
     title: "PromptSnippets",
-    category: "Productivity tool",
-    slug: "https://promptsnippets.taterboom.com",
-    desc: "Turn reusable prompts into variable snippets. Less repetitive typing, more flow.",
-    logo: ASSETS_PATH + "/prompt-snippets-logo-128.png",
-    cover: ASSETS_PATH + "/prompt-snippets-cover.png",
-    color: "#4752FD",
+    category: "Chrome extension",
+    href: "https://promptsnippets.taterboom.com",
+    desc: "Type / in any text box to insert a prompt you use often, then Tab through the parts that change. Free, no login.",
+    logo: LOGO + "/prompt-snippets-logo-128.png",
+  },
+]
+export const PROMPTSNIPPETS_STORE = "https://chromewebstore.google.com/detail/promptsnippets/dkafkdphnlodjiggkpbokmponlkjfaco"
+
+/** The rest, on the shelf and in the list. */
+export const PROJECTS: Project[] = [
+  {
+    title: "BabyRun",
+    category: "Indie game",
+    href: "https://taterboom.itch.io/baby-run",
+    desc: "A little girl, her first steps, and a playful adventure.",
+    logo: LOGO + "/babyrun-logo.png",
   },
   {
     title: "AwesomeExport",
     category: "Figma plugin",
-    slug: "https://www.figma.com/community/plugin/1224919959068281380/awesomeexport",
+    href: "https://www.figma.com/community/plugin/1224919959068281380/awesomeexport",
     desc: "A more flexible image export workflow, right inside Figma.",
-    logo: ASSETS_PATH + "/awesome-export-logo.png",
-    cover: ASSETS_PATH + "/awesome-export-cover.png",
-    color: "#FE6C31",
-  },
-  {
-    title: "BabyRun",
-    category: "Indie game",
-    slug: "https://taterboom.itch.io/baby-run",
-    desc: "A little girl, her first steps, and a playful adventure.",
-    logo: ASSETS_PATH + "/babyrun-logo.png",
-    cover: ASSETS_PATH + "/babyrun-cover.png",
-    color: "#78DCA9",
+    logo: LOGO + "/awesome-export-logo.png",
   },
   {
     title: "tab-controller",
     category: "Chrome extension",
-    slug: "https://chrome.google.com/webstore/detail/tab-controller/bnampjhjfnfghiclahecmdkbmiebhfbo",
-    desc: "A Chrome extension for easy tab movement",
-    logo: ASSETS_PATH + "/tab-controller-logo-128.png",
-    cover: ASSETS_PATH + "/tab-controller-cover.png",
-    color: "#FD4CC6",
+    href: "https://chromewebstore.google.com/detail/tab-controller/bnampjhjfnfghiclahecmdkbmiebhfbo",
+    desc: "A Chrome extension for easy tab movement.",
+    logo: LOGO + "/tab-controller-logo-128.png",
   },
   {
     title: "CompositeX",
     category: "Browser automation",
-    slug: "https://compositex.taterboom.com",
+    href: "https://compositex.taterboom.com",
     desc: "Build automation workflows for the things you repeat in your browser.",
-    logo: ASSETS_PATH + "/compositex-logo-128.png",
-    cover: ASSETS_PATH + "/compositex-cover.png",
-    color: "#131313",
-  },
-  {
-    title: "ETSAP",
-    category: "Web utility",
-    slug: "https://etsap.vercel.app",
-    desc: "A shared clipboard for moving text between your computer and phone.",
-    logo: ASSETS_PATH + "/etsap-logo.png",
-    color: "#89414F",
+    logo: LOGO + "/compositex-logo-128.png",
   },
 ]
 
+/** The 44san tools that are open to the public and are tools rather than lessons, in the order they are shown here. */
+export const STUDIO = "https://44san.com/"
+export const TOOLS = [
+  { id: "hiraishin", name: "hiraishin", href: "https://hiraishin.44san.com/", kind: "Chrome extension", desc: "Hold a key and flick to switch tabs.", art: "/assets/44san/hiraishin.svg" },
+  { id: "voxcraft", name: "VoxCraft", href: "https://voxcraft.44san.com/", kind: "Free, in your browser", desc: "Build and edit voxel models.", art: "/assets/44san/voxcraft.svg" },
+  { id: "openkiku", name: "openkiku", href: "https://44san.com/#openkiku", kind: "Open source", desc: "Slow down and loop audio in your terminal.", art: "/assets/44san/openkiku.svg" },
+  { id: "pitch", name: "Pitch Lab", href: "https://japanese-pitch.44san.com/", kind: "Free, in your browser", desc: "See the pitch of any Japanese sentence.", art: "/assets/44san/pitch.svg" },
+] as const
