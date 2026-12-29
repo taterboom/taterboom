@@ -18,10 +18,9 @@ export const PROJECTS = [
   { id: "compositex", title: "CompositeX", href: "https://compositex.taterboom.com", logo: LOGO + "/compositex-logo-128.png" },
 ] as const
 
-/** 44san. Turn STUDIO_LANGS on once 44san.com/ja/ and /zh/ are live; until then every language goes to the English page. */
+/** 44san, in the language of the page. */
 export const STUDIO = "https://44san.com/"
-const STUDIO_LANGS = false
-export const studio = (lang: Lang) => (STUDIO_LANGS && lang !== "en" ? `${STUDIO}${lang}/` : STUDIO)
+export const studio = (lang: Lang) => (lang !== "en" ? `${STUDIO}${lang}/` : STUDIO)
 
 /** The 44san tools that are open to the public and are tools rather than lessons, in the order they are shown here. */
 export const TOOLS = [

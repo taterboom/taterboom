@@ -30,7 +30,6 @@ English is at `/`, Japanese at `/ja`, simplified Chinese at `/zh`. Nobody is sen
 
 - **Any phrase:** `data/words/en.ts`, `ja.ts` and `zh.ts`. They have the same shape; a missing phrase stops the build. The Japanese page explains only the old words in the songs.
 - **Projects and 44san tools:** links and images in `data/projects.ts`, descriptions in `data/words/`. The shelf in the room holds the 44san tools (`TOOLS`); older projects are only in the list at the end.
-- **44san in Japanese and Chinese:** set `STUDIO_LANGS` in `data/projects.ts` to `true` once 44san.com/ja/ and /zh/ are live. Until then all links go to the English page.
 - **Social links:** `components/room/Room.tsx`.
 - **Songs:** `lib/songs.ts`, with translations in `data/words/`. The format is explained at the top of the file. Only add songs whose words and melody are in the public domain.
 - **What the cat understands:** `lib/commands.ts`. It knows all three languages on every page.
