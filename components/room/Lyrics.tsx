@@ -1,4 +1,6 @@
 import type { Singer } from "./useSinger"
+import type { Words } from "@/data/words/lang"
+import { meaning } from "@/lib/meaning"
 import { SONGS, type Word } from "@/lib/songs"
 
 export const Ruby = ({ w }: { w: Word }) => <>{w.ruby.map(([t, r], i) => (r ? <ruby key={i}>{t}<rt>{r}</rt></ruby> : <span key={i}>{t}</span>))}</>
@@ -7,36 +9,36 @@ export const PLAY = "M7 4.5V19.5L20 12Z", PAUSE = "M8 5V19M16 5V19", PREV = "M15
 export { I as Icon }
 
 /** The line being sung, filling in word by word. Press a word to hear it alone and read what it means. */
-export default function Lyrics({ s }: { s: Singer }) {
-  const { song, place, picked } = s, line = song.lines[place.line], now = picked?.line === place.line ? picked.word : place.word, w = line.words[now]
+export default function Lyrics({ s, t }: { s: Singer; t: Words }) {
+  const { song, place, picked } = s, m = meaning(t, song), line = song.lines[place.line], now = picked?.line === place.line ? picked.word : place.word, w = line.words[now]
   return (
     <div className={`lyrics${s.playing ? " on" : ""}`}>
       <div className="line" lang="ja" key={`${song.id}-${place.line}`}>
         {line.words.map((x, i) => (
-          <button key={i} type="button" className={`w${i < now && !picked ? " done" : ""}${i === now ? (picked ? " picked" : " now") : ""}`} onClick={() => s.say(x, { line: place.line, word: i })} aria-label={`${x.text}, ${x.romaji}: ${x.gloss}`}>
-            <span className="jp"><Ruby w={x} /></span><span className="ro" lang="ja-Latn">{x.romaji}</span>
+          <button key={i} type="button" className={`w${i < now && !picked ? " done" : ""}${i === now ? (picked ? " picked" : " now") : ""}`} onClick={() => s.say(x, { line: place.line, word: i })} aria-label={[x.text, t.romaji && x.romaji, m.word(x)].filter(Boolean).join(", ")}>
+            <span className="jp"><Ruby w={x} /></span>{t.romaji && <span className="ro" lang="ja-Latn">{x.romaji}</span>}
           </button>
         ))}
       </div>
-      <p className="gloss" aria-live={picked ? "polite" : "off"}>{w ? <><b lang="ja">{w.text}</b> {w.gloss}</> : line.en}</p>
+      <p className="gloss" aria-live={picked ? "polite" : "off"}>{w && m.word(w) ? <><b lang="ja">{w.text}</b> {m.word(w)}</> : m.line(place.line)}</p>
     </div>
   )
 }
 
-export function Controls({ s }: { s: Singer }) {
-  const { song, place, playing } = s, n = song.lines.length
+export function Controls({ s, t, choose }: { s: Singer; t: Words; choose?: (id: string) => void }) {
+  const { song, place, playing } = s, n = song.lines.length, w = t.sing
   return (
     <div className="controls">
       <div className="set">
-        <button type="button" className="key" onClick={() => s.goLine((place.line + n - 1) % n)} aria-label="Line before"><I d={PREV} /></button>
-        <button type="button" className="key big" onClick={() => (playing ? s.pause() : s.play())} aria-label={playing ? "Pause" : "Sing"}><I d={playing ? PAUSE : PLAY} fill={!playing} /></button>
-        <button type="button" className="key" onClick={() => s.goLine((place.line + 1) % n)} aria-label="Next line"><I d={NEXT} /></button>
-        <button type="button" className="key" aria-pressed={s.loop} onClick={() => s.setRepeat(!s.loop, place.line)} aria-label="Repeat this line"><I d={LOOP} /></button>
-        <button type="button" className="key text" aria-pressed={s.slow} onClick={() => s.setSlow(!s.slow)}>Slow</button>
+        <button type="button" className="key" onClick={() => s.goLine((place.line + n - 1) % n)} aria-label={w.before}><I d={PREV} /></button>
+        <button type="button" className="key big" onClick={() => (playing ? s.pause() : s.play())} aria-label={playing ? w.pause : w.play}><I d={playing ? PAUSE : PLAY} fill={!playing} /></button>
+        <button type="button" className="key" onClick={() => s.goLine((place.line + 1) % n)} aria-label={w.next}><I d={NEXT} /></button>
+        <button type="button" className="key" aria-pressed={s.loop} onClick={() => s.setRepeat(!s.loop, place.line)} aria-label={w.repeat}><I d={LOOP} /></button>
+        <button type="button" className="key text" aria-pressed={s.slow} onClick={() => s.setSlow(!s.slow)}>{w.slow}</button>
       </div>
-      <div className="set songs" role="group" aria-label="Song">
-        {SONGS.map((x) => <button key={x.id} type="button" className="key text" lang="ja" aria-pressed={x.id === song.id} aria-label={`${x.title}, ${x.en}`} onClick={() => s.choose(x.id)}>{x.title}</button>)}
-      </div>
+      {choose && <div className="set songs" role="group" aria-label={w.songs}>
+        {SONGS.map((x) => <button key={x.id} type="button" className="key text" lang="ja" aria-pressed={x.id === song.id} aria-label={[x.title, meaning(t, x).name].filter(Boolean).join(", ")} onClick={() => choose(x.id)}>{x.title}</button>)}
+      </div>}
     </div>
   )
 }

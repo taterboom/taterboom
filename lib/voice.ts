@@ -134,3 +134,17 @@ export function chords(song: Song) {
     return { at: a, tones: kinds[best][1].map((t) => song.key + t - 12) }
   })
 }
+
+/** The three cats of the language switch, with 44san's own sounds (home/ui.js there). */
+export function meow(ctx: AudioContext, out: AudioNode, lang: "en" | "ja" | "zh") {
+  void ctx.resume()
+  const tone = (from: number, to: number, dur: number, level: number, after = 0) => {
+    const t = ctx.currentTime + after, o = ctx.createOscillator(), a = ctx.createGain()
+    o.type = "triangle"; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + dur)
+    a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(level, t + 0.008); a.gain.exponentialRampToValueAtTime(0.0008, t + dur)
+    o.connect(a).connect(out); o.start(t); o.stop(t + dur + 0.02)
+  }
+  if (lang === "en") { tone(430, 820, 0.13, 0.1); tone(820, 390, 0.34, 0.1, 0.12) }
+  else if (lang === "ja") { tone(720, 1080, 0.08, 0.09); tone(1080, 860, 0.46, 0.09, 0.07) }
+  else { tone(640, 1000, 0.1, 0.1); tone(1000, 960, 0.3, 0.1, 0.09) }
+}

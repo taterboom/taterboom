@@ -1,8 +1,10 @@
 "use client"
+import Image from "next/image"
 import Link from "next/link"
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react"
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from "react"
 import { MdiEmail, MdiGithub, MdiTwitterCircle, TablerBrandBilibili, XhsIcon } from "@/components/Icons"
-import { PROJECTS, PROMPTSNIPPETS_STORE, STUDIO, TOOLS } from "@/data/projects"
+import { PROMPTSNIPPETS, TOOLS, studio, toolHref } from "@/data/projects"
+import { at, type Lang, type Words } from "@/data/words/lang"
 import { LAMPS, parse, type Act } from "@/lib/commands"
 import { SONGS, type Weather } from "@/lib/songs"
 import type { Vowel } from "@/lib/voice"
@@ -10,7 +12,7 @@ import type { StreetWindow, Stop } from "@/lib/window"
 import Cat, { type Face } from "./Cat"
 import Lyrics, { CLOSE, Controls, Icon } from "./Lyrics"
 import Prompt from "./Prompt"
-import { Boombox, Curtain, Frame, Lamp, Monitor, Neon, Shelf, Things } from "./art"
+import { Boombox, Curtain, Frame, Lamp, Monitor, Neon, Shelf } from "./art"
 import { showMouth, useSinger } from "./useSinger"
 
 const SOCIALS = [
@@ -20,11 +22,12 @@ const SOCIALS = [
   { name: "Xiaohongshu", href: "https://www.xiaohongshu.com/user/profile/60a1db900000000001000726", Icon: XhsIcon },
   { name: "Mail", href: "mailto:xuebagod@gmail.com", Icon: MdiEmail },
 ]
-const HINT = "Try snow, a pink lamp, or a song.", LOST = "It knows weather, lamp colors, sing, dance, sleep, jump and wave."
 const COLORS = Object.values(LAMPS)
 const plain = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
 
-export default function Room() {
+/** `children` hangs on the wall: the language switch. */
+export default function Room({ lang, t, children }: { lang: Lang; t: Words; children: ReactNode }) {
+  const w = t.room, HINT = t.prompt.hint, LOST = t.prompt.lost
   const root = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), pane = useRef<HTMLDivElement>(null), bubble = useRef<HTMLAnchorElement>(null), field = useRef<HTMLTextAreaElement>(null), out = useRef<StreetWindow | null>(null)
   const [mode, setMode] = useState<"ask" | "sing">("ask"), [weather, setWeather] = useState<Weather>("clear"), [lamp, setLamp] = useState(COLORS[0]), [act, setAct] = useState<Act | "">(""), [face, setFace] = useState<Face>("")
   const [typed, setTyped] = useState(""), [hint, setHint] = useState(HINT), [stop, setStop] = useState<Stop | null>(null), [leaving, setLeaving] = useState(false)
@@ -97,6 +100,7 @@ export default function Room() {
     const on = (e: globalThis.MouseEvent) => {
       const a = (e.target as Element).closest?.<HTMLElement>("[data-room]")
       if (!a) return
+      if (a.dataset.room === "hop") { out.current?.hop(); if (mode !== "sing") perform("jump", "happy", 1400); return }
       e.preventDefault(); root.current?.scrollIntoView({ behavior: still.current ? "auto" : "smooth" })
       if (a.dataset.room === "sing") singNow(); else { if (mode === "sing") { singer.pause(); setMode("ask"); perform("", "", 0) } setTimeout(() => field.current?.focus({ preventScroll: true }), 420) }
     }
@@ -127,42 +131,43 @@ export default function Room() {
       <div className="wall" aria-hidden="true" />
       <div className="scene">
         <h1 className="neon"><span className="sr">TaterBoom</span><Neon /></h1>
-        <button type="button" className="boom" onClick={boom} aria-label="Boom: set off fireworks" />
-        <div className="socials" role="group" aria-label="Find me online">
-          {SOCIALS.map(({ name, href, Icon: S }) => <a key={name} href={href} aria-label={name} title={name} target={href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer"><S aria-hidden="true" /></a>)}
+        <button type="button" className="boom" onClick={boom} aria-label={w.boom} />
+        <div className="socials" role="group" aria-label={w.online}>
+          {SOCIALS.map(({ name: n, href, Icon: S }) => { const name = n === "Mail" ? w.mail : n === "Xiaohongshu" ? w.xhs : n; return <a key={name} href={href} aria-label={name} title={name} target={href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer"><S aria-hidden="true" /></a> })}
         </div>
+        {children}
         <div className="shelf">
-          <div className="things">{PROJECTS.map((p) => { const T = Things[p.title]; return <a key={p.title} href={p.href} target="_blank" rel="noopener noreferrer"><T /><span className="tag">{p.title}</span></a> })}</div>
+          <div className="things">{TOOLS.map((x) => <a key={x.id} href={toolHref(x, lang)}><Image src={x.art} alt="" width={132} height={116} unoptimized /><span className="tag">{x.name}</span></a>)}</div>
           <Shelf />
         </div>
 
         <div className="window" ref={pane}>
           <div className="pane"><canvas ref={canvas} /><div className="glass" aria-hidden="true" /></div>
           <Curtain /><Curtain flip /><Frame />
-          <a className="outside" href={STUDIO} draggable={false} onClick={leave} onPointerDown={down} onPointerMove={move} onPointerUp={() => { drag.current.on = false }} onPointerLeave={() => { drag.current.on = false; if (out.current) out.current.hover = null }} onPointerEnter={() => out.current?.warm()}>
-            <span className="plaque"><b>Go outside</b><span>44san.com</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H19M13 6L19 12L13 18" /></svg></span>
+          <a className="outside" href={studio(lang)} draggable={false} onClick={leave} onPointerDown={down} onPointerMove={move} onPointerUp={() => { drag.current.on = false }} onPointerLeave={() => { drag.current.on = false; if (out.current) out.current.hover = null }} onPointerEnter={() => out.current?.warm()}>
+            <span className="plaque"><b>{w.outside}</b><span>44san.com</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H19M13 6L19 12L13 18" /></svg></span>
           </a>
-          <a ref={bubble} className="bubble" href={tool?.href ?? STUDIO} data-on={tool ? "1" : undefined} tabIndex={-1} aria-hidden="true" onClick={leave}>{tool && <><b>{tool.name}</b><span>{tool.desc}</span></>}</a>
+          <a ref={bubble} className="bubble" href={tool ? toolHref(tool, lang) : studio(lang)} data-on={tool ? "1" : undefined} tabIndex={-1} aria-hidden="true" onClick={leave}>{tool && <><b>{tool.name}</b><span>{t.tools[tool.id].desc}</span></>}</a>
         </div>
 
         <div className="desk" aria-hidden="true" />
-        <a className="monitor" href="https://promptsnippets.taterboom.com" onClick={(e) => { if (!plain(e)) return; e.preventDefault(); if (mode === "sing") quit(); requestAnimationFrame(() => field.current?.focus({ preventScroll: true })) }}><Monitor text={typed} /><span className="tag">PromptSnippets</span></a>
-        <button type="button" className="lamp" onClick={() => setLamp(COLORS[(COLORS.indexOf(lamp) + 1) % COLORS.length])} aria-label="Change the lamp color"><Lamp /></button>
-        <Link className="boombox" href="/sing" onClick={(e) => { if (!plain(e)) return; e.preventDefault(); if (singer.playing) singer.pause(); else singNow() }}><Boombox /><span className="tag">Sing Along Nihongo</span></Link>
-        <button type="button" className="cat" onClick={() => { if (act === "sing") return; perform("jump", "happy", 1400); out.current?.hop() }} aria-label="Pet the cat"><Cat face={act === "sing" && !singer.playing ? "" : face} mic={mode === "sing"} /></button>
+        <a className="monitor" href={PROMPTSNIPPETS.site} onClick={(e) => { if (!plain(e)) return; e.preventDefault(); if (mode === "sing") quit(); requestAnimationFrame(() => field.current?.focus({ preventScroll: true })) }}><Monitor text={typed} /><span className="tag">PromptSnippets</span></a>
+        <button type="button" className="lamp" onClick={() => setLamp(COLORS[(COLORS.indexOf(lamp) + 1) % COLORS.length])} aria-label={w.lamp}><Lamp /></button>
+        <Link className="boombox" href={at(lang, "/sing")} onClick={(e) => { if (!plain(e)) return; e.preventDefault(); if (singer.playing) singer.pause(); else singNow() }}><Boombox /><span className="tag">Sing Along Nihongo</span></Link>
+        <button type="button" className="cat" onClick={() => { if (act === "sing") return; perform("jump", "happy", 1400); out.current?.hop() }} aria-label={w.pet}><Cat face={act === "sing" && !singer.playing ? "" : face} mic={mode === "sing"} /></button>
         <div className="lamplight" aria-hidden="true" />
       </div>
 
       <div className="console">
         {mode === "ask" ? (
-          <><Prompt input={field} onText={setTyped} onRun={run} hint={hint} />
-            <p className="credit">This box works like <a href="https://promptsnippets.taterboom.com" target="_blank" rel="noopener noreferrer">PromptSnippets</a>. <a href={PROMPTSNIPPETS_STORE} target="_blank" rel="noopener noreferrer">Add to Chrome</a></p></>
+          <><Prompt t={t} input={field} onText={setTyped} onRun={run} hint={hint} />
+            <p className="credit">{w.like.split("{}")[0]}<a href={PROMPTSNIPPETS.site} target="_blank" rel="noopener noreferrer">PromptSnippets</a>{w.like.split("{}")[1]} <a href={PROMPTSNIPPETS.store} target="_blank" rel="noopener noreferrer">{w.add}</a></p></>
         ) : (
           <div className="karaoke">
-            <Lyrics s={singer} />
-            <Controls s={{ ...singer, choose: (id: string) => { const n = SONGS.find((x) => x.id === id)!; sky(n.weather); singer.choose(id) } }} />
-            <a className="sheet-link" href={`/sing/${singer.song.id}`}>Song sheet</a>
-            <button type="button" className="key close" onClick={quit} aria-label="Stop singing"><Icon d={CLOSE} /></button>
+            <Lyrics s={singer} t={t} />
+            <Controls s={singer} t={t} choose={(id) => { sky(SONGS.find((x) => x.id === id)!.weather); singer.choose(id) }} />
+            <a className="sheet-link" href={at(lang, `/sing/${singer.song.id}`)}>{t.sing.sheet}</a>
+            <button type="button" className="key close" onClick={quit} aria-label={t.sing.stop}><Icon d={CLOSE} /></button>
           </div>
         )}
       </div>

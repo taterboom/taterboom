@@ -92,7 +92,7 @@ export const SONGS: Song[] = [
   }),
   song({
     id: "haru", title: "春が来た", reading: "はるがきた", en: "Spring has come", year: 1910, by: "Takano Tatsuyuki, Okano Teiichi", bpm: 112, bar: 4, key: midi("C4"), weather: "petals",
-    note: "Five lines, two verbs you already know. A good first song.",
+    note: "Five lines and one verb, 来た. A good first song.",
     src: [
       ["Spring has come, spring has come.", [
         "春(はる)|spring|は:G4:1 る:E4:.5", "が|marks what does it|が:F4:.5", "来(き)た|came, has come|き:G4:1 た:A4:1",

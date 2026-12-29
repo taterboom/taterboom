@@ -1,12 +1,14 @@
 "use client"
 import { useEffect, useRef, useState, type KeyboardEvent } from "react"
-import { CHOICES, SNIPPETS, filled, nextVariable } from "@/lib/commands"
+import { fill, type Words } from "@/data/words/lang"
+import { filled, nextVariable } from "@/lib/commands"
 
 /** A working copy of what PromptSnippets does in any text box, wired to the cat. */
-export default function Prompt({ onText, onRun, hint, input }: { onText(t: string): void; onRun(t: string): void; hint: string; input: React.RefObject<HTMLTextAreaElement | null> }) {
+export default function Prompt({ t, onText, onRun, hint, input }: { t: Words; onText(t: string): void; onRun(t: string): void; hint: string; input: React.RefObject<HTMLTextAreaElement | null> }) {
+  const w = t.prompt, CHOICES = t.choices, SNIPPETS = t.snippets
   const [text, setText] = useState(""), [open, setOpen] = useState(false), [active, setActive] = useState(0), [variable, setVariable] = useState<{ name: string; value: string } | null>(null)
   const pending = useRef<[number, number] | null>(null)
-  const query = /^\s*[/、]/.test(text) ? text.trim().slice(1).toLowerCase() : null
+  const query = /^\s*[/／、]/.test(text) ? text.trim().slice(1).toLowerCase() : null
   const list = SNIPPETS.filter((s) => !query || s.name.toLowerCase().includes(query) || s.content.toLowerCase().includes(query)), shown = open && query !== null
 
   useEffect(() => {
@@ -14,7 +16,7 @@ export default function Prompt({ onText, onRun, hint, input }: { onText(t: strin
     if (!el || !pending.current) return
     el.focus({ preventScroll: true }); el.setSelectionRange(...pending.current); pending.current = null
   })
-  const put = (t: string, sel?: [number, number]) => { if (sel) pending.current = sel; setText(t); onText(t) }
+  const put = (s: string, sel?: [number, number]) => { if (sel) pending.current = sel; setText(s); onText(s) }
 
   const insert = (i: number) => {
     const s = list[i]
@@ -57,25 +59,25 @@ export default function Prompt({ onText, onRun, hint, input }: { onText(t: strin
     <div className="prompt">
       <div className="field">
         {shown && (
-          <ul className="snips" role="listbox" id="snips" aria-label="Snippets">
+          <ul className="snips" role="listbox" id="snips" aria-label={w.list}>
             {list.map((s, i) => (
               <li key={s.name} id={`snip-${i}`} role="option" aria-selected={i === active} onMouseEnter={() => setActive(i)} onMouseDown={(e) => { e.preventDefault(); insert(i) }}>
                 <b>{s.name}</b><span>{s.content.split(/(\{\{[^}]*\}\})/).map((p, k) => (p.startsWith("{{") ? <i key={k}>{p}</i> : p))}</span>
               </li>
             ))}
-            {!list.length && <li className="none">No snippet called “{query}”</li>}
+            {!list.length && <li className="none">{fill(w.none, { "": query })}</li>}
           </ul>
         )}
-        <textarea ref={input} rows={1} value={text} placeholder="Type / to tell the cat what to do" aria-label="Tell the cat what to do. Type a slash for snippets." role="combobox" aria-expanded={shown} aria-controls="snips" aria-activedescendant={shown && list.length ? `snip-${active}` : undefined} aria-autocomplete="list"
+        <textarea ref={input} rows={1} value={text} placeholder={w.placeholder} aria-label={w.label} role="combobox" aria-expanded={shown} aria-controls="snips" aria-activedescendant={shown && list.length ? `snip-${active}` : undefined} aria-autocomplete="list"
           autoComplete="off" autoCapitalize="off" spellCheck={false} enterKeyHint="send"
           onChange={(e) => { put(e.target.value.replace(/\n/g, "")); setOpen(true); setActive(0) }} onKeyDown={onKey} onBlur={() => setOpen(false)} />
-        <button type="button" className="send" onClick={run} disabled={!text.trim() || text.trim() === "/"} aria-label="Send to the cat"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 5V11Q20 14 17 14H5M9 9L4 14L9 19" /></svg></button>
+        <button type="button" className="send" onClick={run} disabled={!text.trim() || text.trim() === "/"} aria-label={w.send}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 5V11Q20 14 17 14H5M9 9L4 14L9 19" /></svg></button>
       </div>
       <div className="helps">
         {words && text ? (
-          <div className="words" role="group" aria-label={`Choose ${variable.name}`}>{words.map((w) => <button key={w} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => choose(w)}>{w}</button>)}</div>
+          <div className="words" role="group" aria-label={fill(w.choose, { "": variable.name })}>{words.map((x) => <button key={x} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => choose(x)}>{x}</button>)}</div>
         ) : (
-          <><button type="button" className="cap" onMouseDown={(e) => e.preventDefault()} onClick={slash} aria-label="Slash: list snippets">/</button><span>{hint}</span></>
+          <><button type="button" className="cap" onMouseDown={(e) => e.preventDefault()} onClick={slash} aria-label={w.slash}>/</button><span>{hint}</span></>
         )}
         {words && text && nextVariable(text) && <button type="button" className="cap" onMouseDown={(e) => e.preventDefault()} onClick={tab}>Tab</button>}
       </div>

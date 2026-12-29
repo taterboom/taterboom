@@ -47,22 +47,6 @@ export function Shelf() {
     </svg>
   )
 }
-export const Things: Record<string, () => React.JSX.Element> = {
-  BabyRun: () => (
-    <svg viewBox="0 0 84 112" aria-hidden="true"><path d="M8 4H76V94Q76 108 60 108H8Z" fill="#78dca9" {...box} /><rect x="17" y="13" width="50" height="46" rx="4" fill="#23264f" stroke={INK} strokeWidth="3" /><image href={`${P}/babyrun-logo.png`} x="21" y="16" width="42" height="40" preserveAspectRatio="xMidYMid slice" />
-      <path d="M26 70v18M17 79h18" stroke={INK} strokeWidth="8" /><circle cx="56" cy="84" r="5.5" fill="#ff8fb8" stroke={INK} strokeWidth="3" /><circle cx="67" cy="75" r="5.5" fill="#ff8fb8" stroke={INK} strokeWidth="3" /></svg>
-  ),
-  AwesomeExport: () => (
-    <svg viewBox="0 0 84 112" aria-hidden="true"><path d="M14 96H70V108H14Z" fill="#fe6c31" {...box} /><path d="M36 84h12v12H36Z" fill="#c9c4dc" {...box} /><image href={`${P}/awesome-export-logo.png`} x="0" y="0" width="84" height="88" /></svg>
-  ),
-  "tab-controller": () => (
-    <svg viewBox="0 0 92 112" aria-hidden="true"><path d="M6 38L20 26H88V94L74 108Z" fill="#a62a66" {...box} /><path d="M6 38H74V108H6Z" fill="#ff4f78" {...box} /><image href={`${P}/tab-controller-logo-128.png`} x="9" y="41" width="62" height="64" preserveAspectRatio="none" /></svg>
-  ),
-  CompositeX: () => (
-    <svg viewBox="0 0 92 112" aria-hidden="true"><path d="M20 100L10 108M72 100L82 108" stroke={INK} strokeWidth="8" /><rect x="5" y="18" width="82" height="84" rx="4" fill="#ffd95a" {...box} /><rect x="14" y="27" width="64" height="66" fill="#131313" stroke={INK} strokeWidth="3" /><image href={`${P}/compositex-logo-128.png`} x="17" y="31" width="58" height="58" /></svg>
-  ),
-}
-
 export function Monitor({ text }: { text: string }) {
   const shown = text.length > 25 ? "…" + text.slice(-24) : text
   return (
